@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>PhotoFrame OS</title>
+  <title>PhotoFrame OS with Spotify Playlist</title>
   
   <style>
     /* ==========================================================================
@@ -84,7 +84,6 @@
       font-weight: 300;
     }
 
-    /* Ambient Night-Dimmer Layer */
     #night-overlay {
       position: fixed;
       inset: 0;
@@ -149,13 +148,9 @@
       z-index: 2;
       background: #000000;
       overflow: hidden;
-      -webkit-touch-callout: none;
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
       touch-action: manipulation;
-      -webkit-transform: translateZ(0);
       transform: translateZ(0);
+      -webkit-transform: translateZ(0);
     }
 
     .photo-slot {
@@ -173,17 +168,8 @@
       -webkit-transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), -webkit-transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .photo-slot.is-active {
-      opacity: 1;
-      visibility: visible;
-      z-index: 2;
-    }
-
-    .photo-slot.is-next {
-      opacity: 0;
-      visibility: visible;
-      z-index: 1;
-    }
+    .photo-slot.is-active { opacity: 1; visibility: visible; z-index: 2; }
+    .photo-slot.is-next { opacity: 0; visibility: visible; z-index: 1; }
 
     .photo-backdrop {
       position: absolute;
@@ -206,42 +192,20 @@
       position: relative;
     }
 
-    /* Mode: Cover */
-    .viewport--cover .photo-img {
-      object-fit: cover;
-      object-position: center;
-      z-index: 2;
-    }
-    .viewport--cover .photo-backdrop {
-      display: none;
-    }
+    .viewport--cover .photo-img { object-fit: cover; object-position: center; z-index: 2; }
+    .viewport--cover .photo-backdrop { display: none; }
 
-    /* Mode: Contain */
-    .viewport--contain .photo-img {
-      object-fit: contain;
-      object-position: center;
-      max-width: 100%;
-      max-height: 100%;
-      z-index: 2;
-    }
-    .viewport--contain .photo-backdrop {
-      display: block;
-      opacity: 1;
-    }
+    .viewport--contain .photo-img { object-fit: contain; object-position: center; max-width: 100%; max-height: 100%; z-index: 2; }
+    .viewport--contain .photo-backdrop { display: block; opacity: 1; }
 
-    /* Transitions */
     .photo-slot.trans-fade-in { opacity: 1; visibility: visible; z-index: 2; }
     .photo-slot.trans-fade-out { opacity: 0; visibility: visible; z-index: 1; }
-
     .photo-slot.trans-slide-left-in { opacity: 1; visibility: visible; transform: translate3d(0, 0, 0); -webkit-transform: translate3d(0, 0, 0); z-index: 2; }
     .photo-slot.trans-slide-left-out { opacity: 0.7; transform: translate3d(-100%, 0, 0); -webkit-transform: translate3d(-100%, 0, 0); z-index: 1; }
-
     .photo-slot.trans-slide-right-in { opacity: 1; visibility: visible; transform: translate3d(0, 0, 0); -webkit-transform: translate3d(0, 0, 0); z-index: 2; }
     .photo-slot.trans-slide-right-out { opacity: 0.7; transform: translate3d(100%, 0, 0); -webkit-transform: translate3d(100%, 0, 0); z-index: 1; }
-
     .photo-slot.trans-zoom-in-in { opacity: 1; visibility: visible; transform: scale(1); -webkit-transform: scale(1); z-index: 2; }
     .photo-slot.trans-zoom-in-out { opacity: 0; transform: scale(1.15); -webkit-transform: scale(1.15); z-index: 1; }
-
     .photo-slot.trans-zoom-out-in { opacity: 1; visibility: visible; transform: scale(1); -webkit-transform: scale(1); z-index: 2; }
     .photo-slot.trans-zoom-out-out { opacity: 0; transform: scale(0.88); -webkit-transform: scale(0.88); z-index: 1; }
 
@@ -265,7 +229,7 @@
     }
 
     /* ==========================================================================
-       5. LIQUID GLASS UTILITIES & ACCESSIBILITY
+       5. LIQUID GLASS UTILITIES
        ========================================================================== */
     .glass {
       background: var(--glass-white);
@@ -288,20 +252,6 @@
     .glass--card {
       border-radius: var(--radius-lg);
       padding: 16px 20px;
-    }
-
-    @supports not (backdrop-filter: blur(1px)) {
-      .glass {
-        background: rgba(16, 20, 36, 0.92) !important;
-        border-color: rgba(255, 255, 255, 0.2) !important;
-      }
-      .scene__blob {
-        display: none !important;
-      }
-      .photo-backdrop {
-        filter: brightness(0.3) !important;
-        -webkit-filter: brightness(0.3) !important;
-      }
     }
 
     /* ==========================================================================
@@ -333,48 +283,28 @@
       justify-content: space-between;
       align-items: flex-start;
       width: 100%;
+      gap: 16px;
     }
 
-    .widget-clock {
-      display: flex;
-      flex-direction: column;
-    }
+    .widget-clock { display: flex; flex-direction: column; }
+    .clock-time { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 200; line-height: 1; }
+    .clock-date { font-size: clamp(0.75rem, 1.2vw, 0.9rem); color: var(--color-text-muted); margin-top: 4px; text-transform: uppercase; }
 
-    .clock-time {
-      font-size: clamp(2.2rem, 5vw, 3.8rem);
-      font-weight: 200;
-      line-height: 1;
-      letter-spacing: -0.02em;
-    }
+    .widget-weather { display: flex; align-items: center; gap: 12px; }
+    .weather-icon { font-size: 1.8rem; }
+    .weather-temp { font-size: 1.4rem; font-weight: 400; }
+    .weather-details { display: flex; flex-direction: column; font-size: 0.75rem; color: var(--color-text-muted); }
 
-    .clock-date {
-      font-size: clamp(0.75rem, 1.5vw, 0.95rem);
-      color: var(--color-text-muted);
-      margin-top: 4px;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .widget-weather {
+    /* SPOTIFY HEADER CONTAINER */
+    .widget-music-player {
       display: flex;
       align-items: center;
-      gap: 12px;
-    }
-
-    .weather-icon {
-      font-size: 1.8rem;
-    }
-
-    .weather-temp {
-      font-size: 1.4rem;
-      font-weight: 400;
-    }
-
-    .weather-details {
-      display: flex;
-      flex-direction: column;
-      font-size: 0.75rem;
-      color: var(--color-text-muted);
+      width: 100%;
+      max-width: 420px;
+      height: 88px;
+      border-radius: var(--radius-lg);
+      padding: 4px;
+      overflow: hidden;
     }
 
     .ui-bottom-bar {
@@ -382,46 +312,15 @@
       justify-content: space-between;
       align-items: flex-end;
       width: 100%;
+      gap: 16px;
     }
 
-    .widget-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .widget-meta { display: flex; flex-direction: column; gap: 4px; }
+    .meta-library-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-aqua); }
+    .meta-library-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .meta-photo-title { font-size: 1.1rem; font-weight: 400; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .meta-library-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent-aqua);
-    }
-
-    .meta-library-badge::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .meta-photo-title {
-      font-size: 1.1rem;
-      font-weight: 400;
-      max-width: 320px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .widget-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .widget-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .glass-btn {
       background: var(--glass-white);
@@ -439,109 +338,25 @@
       backdrop-filter: var(--blur-sm);
       -webkit-backdrop-filter: var(--blur-sm);
     }
+    .glass-btn:active { transform: scale(0.94); }
+    .glass-btn--icon { width: 44px; height: 44px; padding: 0; font-size: 1.1rem; }
+    .glass-btn.is-active { background: rgba(94, 231, 223, 0.28); border-color: rgba(94, 231, 223, 0.6); color: var(--accent-aqua); }
+    .glass-btn--primary { background: linear-gradient(135deg, rgba(94, 231, 223, 0.4), rgba(59, 130, 246, 0.4)); border-color: rgba(94, 231, 223, 0.5); }
 
-    .glass-btn:active {
-      transform: scale(0.94);
-    }
+    .glass-toggle { display: flex; border-radius: var(--radius-full); padding: 4px; gap: 4px; }
+    .glass-toggle__opt { padding: 6px 14px; border-radius: var(--radius-full); font-size: 0.85rem; cursor: pointer; transition: background 0.18s ease; }
+    .glass-toggle__opt.is-on { background: var(--glass-white-md); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); }
 
-    .glass-btn--icon {
-      width: 44px;
-      height: 44px;
-      padding: 0;
-      font-size: 1.1rem;
-    }
+    .glass-chip-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .glass-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: var(--radius-full); font-size: 0.85rem; cursor: pointer; }
+    .glass-chip.is-selected { background: linear-gradient(135deg, rgba(94, 231, 223, 0.28) 0%, rgba(180, 144, 245, 0.28) 100%); border-color: rgba(94, 231, 223, 0.55); }
 
-    .glass-btn.is-active {
-      background: rgba(94, 231, 223, 0.28);
-      border-color: rgba(94, 231, 223, 0.6);
-      color: var(--accent-aqua);
-    }
-
-    .glass-btn--primary {
-      background: linear-gradient(135deg, rgba(94, 231, 223, 0.4), rgba(59, 130, 246, 0.4));
-      border-color: rgba(94, 231, 223, 0.5);
-    }
-
-    .glass-toggle {
-      display: flex;
-      border-radius: var(--radius-full);
-      padding: 4px;
-      gap: 4px;
-    }
-    .glass-toggle__opt {
-      padding: 6px 14px;
-      border-radius: var(--radius-full);
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: background 0.18s ease;
-    }
-    .glass-toggle__opt.is-on {
-      background: var(--glass-white-md);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-    }
-
-    .glass-chip-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-    .glass-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border-radius: var(--radius-full);
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-    .glass-chip.is-selected {
-      background: linear-gradient(135deg, rgba(94, 231, 223, 0.28) 0%, rgba(180, 144, 245, 0.28) 100%);
-      border-color: rgba(94, 231, 223, 0.55);
-    }
-
-    /* Switch Component from Kit */
-    .glass-switch-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-    .glass-switch-label input {
-      position: absolute;
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-    .glass-switch-track {
-      position: relative;
-      width: 40px;
-      height: 22px;
-      border-radius: var(--radius-full);
-      border: 1px solid var(--glass-border);
-      background: var(--glass-white);
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-    .glass-switch-thumb {
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.8);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
-    }
-    .glass-switch-label input:checked + .glass-switch-track {
-      background: rgba(94, 231, 223, 0.35);
-      border-color: rgba(94, 231, 223, 0.65);
-    }
-    .glass-switch-label input:checked + .glass-switch-track .glass-switch-thumb {
-      transform: translateX(18px);
-      background: var(--accent-aqua);
-    }
+    .glass-switch-label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.85rem; }
+    .glass-switch-label input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .glass-switch-track { position: relative; width: 40px; height: 22px; border-radius: var(--radius-full); border: 1px solid var(--glass-border); background: var(--glass-white); transition: background 0.2s, border-color 0.2s; }
+    .glass-switch-thumb { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: rgba(255, 255, 255, 0.8); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s; }
+    .glass-switch-label input:checked + .glass-switch-track { background: rgba(94, 231, 223, 0.35); border-color: rgba(94, 231, 223, 0.65); }
+    .glass-switch-label input:checked + .glass-switch-track .glass-switch-thumb { transform: translateX(18px); background: var(--accent-aqua); }
 
     /* ==========================================================================
        7. MODALS
@@ -560,10 +375,7 @@
       padding: 16px;
     }
 
-    .glass-modal-backdrop.is-open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .glass-modal-backdrop.is-open { opacity: 1; pointer-events: auto; }
 
     .glass-modal {
       width: min(500px, 94vw);
@@ -581,45 +393,13 @@
       -webkit-backdrop-filter: var(--blur-lg);
     }
 
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .modal-title { font-size: 1.2rem; font-weight: 500; }
+    .modal-close { background: transparent; border: none; color: var(--color-text); font-size: 1.2rem; cursor: pointer; padding: 4px 8px; }
 
-    .modal-title {
-      font-size: 1.2rem;
-      font-weight: 500;
-    }
-
-    .modal-close {
-      background: transparent;
-      border: none;
-      color: var(--color-text);
-      font-size: 1.2rem;
-      cursor: pointer;
-      padding: 4px 8px;
-    }
-
-    .setting-section-title {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent-aqua);
-      margin-top: 8px;
-    }
-
-    .setting-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--glass-border-subtle);
-    }
-
-    .setting-label {
-      font-size: 0.85rem;
-    }
+    .setting-section-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-aqua); margin-top: 8px; }
+    .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--glass-border-subtle); gap: 12px; }
+    .setting-label { font-size: 0.85rem; }
 
     .glass-select {
       background: var(--glass-white);
@@ -631,23 +411,18 @@
       outline: none;
     }
 
-    .widget-hidden {
-      display: none !important;
-    }
+    .widget-hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <!-- Ambient Night Dimmer -->
   <div id="night-overlay"></div>
 
-  <!-- Ambient Animated Glass Scene -->
   <div class="scene" aria-hidden="true">
     <div class="scene__blob scene__blob--1"></div>
     <div class="scene__blob scene__blob--2"></div>
   </div>
 
-  <!-- Dual-Slot Viewport with Blurred Letterbox Buffers -->
   <main class="photo-viewport" id="viewport">
     <div class="photo-slot is-active" id="slot-a">
       <div class="photo-backdrop" id="backdrop-a"></div>
@@ -659,15 +434,18 @@
     </div>
   </main>
 
-  <!-- Ambient Glass UI Layer -->
   <div class="ui-layer" id="ui-overlay">
     
-    <!-- Top Bar: Clock & Weather -->
     <header class="ui-top-bar">
       <div class="glass glass--card widget-clock" id="widget-clock">
         <span class="clock-time" id="clock-time">12:00</span>
         <span class="clock-date" id="clock-date">Mon, Jan 1</span>
       </div>
+
+      <!-- Spotify Embed Player Container -->
+      <section class="glass widget-music-player" id="widget-music" aria-label="Spotify Player">
+        <!-- Initialized by updateSpotifyIframe() -->
+      </section>
 
       <div class="glass glass--card widget-weather" id="widget-weather">
         <span class="weather-icon" id="weather-icon">☀️</span>
@@ -678,7 +456,6 @@
       </div>
     </header>
 
-    <!-- Bottom Bar: Metadata & Controls -->
     <footer class="ui-bottom-bar">
       <div class="glass glass--card widget-meta" id="widget-meta">
         <span class="meta-library-badge" id="library-badge">Discovering...</span>
@@ -698,7 +475,7 @@
     </footer>
   </div>
 
-  <!-- Settings Modal Dialog -->
+  <!-- Settings Modal -->
   <div class="glass-modal-backdrop" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="glass-modal">
       <div class="modal-header">
@@ -738,6 +515,19 @@
         </div>
       </div>
 
+      <div class="setting-section-title">Music &amp; Spotify</div>
+
+      <div class="setting-item">
+        <span class="setting-label">Spotify Playlist</span>
+        <input 
+          type="text" 
+          id="setting-spotify-url" 
+          class="glass-select" 
+          placeholder="Paste Playlist Link / ID"
+          style="width: 210px;"
+        />
+      </div>
+
       <div class="setting-section-title">Display &amp; Ambient</div>
 
       <div class="setting-item">
@@ -767,6 +557,14 @@
       <div class="setting-section-title">Widgets Visibility</div>
 
       <div class="setting-item">
+        <span class="setting-label">Spotify Player</span>
+        <label class="glass-switch-label">
+          <input type="checkbox" id="toggle-w-music" checked>
+          <span class="glass-switch-track"><span class="glass-switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
         <span class="setting-label">Clock &amp; Date Widget</span>
         <label class="glass-switch-label">
           <input type="checkbox" id="toggle-w-clock" checked>
@@ -793,8 +591,8 @@
       <div class="setting-section-title">System</div>
 
       <div style="display: flex; gap: 8px; margin-top: 8px;">
-        <button class="glass glass-btn glass-btn--ghost" id="btn-open-about" style="flex:1;">ℹ️ About</button>
-        <button class="glass glass-btn glass-btn--danger" id="btn-reset-defaults" style="flex:1;">⚠️ Reset Defaults</button>
+        <button class="glass glass-btn" id="btn-open-about" style="flex:1;">ℹ️ About</button>
+        <button class="glass glass-btn" id="btn-reset-defaults" style="flex:1; border-color: rgba(239, 68, 68, 0.5);">⚠️ Reset</button>
       </div>
     </div>
   </div>
@@ -810,7 +608,7 @@
     </div>
   </div>
 
-  <!-- About Modal Dialog -->
+  <!-- About Modal -->
   <div class="glass-modal-backdrop" id="modal-about" role="dialog" aria-modal="true" aria-labelledby="about-title">
     <div class="glass-modal">
       <div class="modal-header">
@@ -818,11 +616,11 @@
         <button class="modal-close" id="btn-close-about" aria-label="Close about">✕</button>
       </div>
       <div style="font-size: 0.85rem; line-height: 1.6; opacity: 0.85;">
-        <p><strong>PhotoFrame OS</strong> v1.0.0</p>
-        <p style="margin-top: 6px;">A memory-safe, dual-slot photo slideshow screensaver built strictly with HTML, CSS, and Vanilla JavaScript[cite: 2].</p>
-        <p style="margin-top: 6px;">• Dual-Tier: iPad 2 / iOS 9 Safari baseline + Liquid Glass modern enhancements[cite: 1, 2].</p>
-        <p>• Dynamic Library Discovery from GitHub (<code>abhijeetr7/photolibrary</code>)[cite: 2].</p>
-        <p>• Offline-first resilient caching with Open-Meteo weather integration[cite: 2].</p>
+        <p><strong>PhotoFrame OS</strong> v1.2.0</p>
+        <p style="margin-top: 6px;">A memory-safe, dual-slot photo slideshow screensaver with an integrated Spotify Player widget.</p>
+        <p style="margin-top: 6px;">• Dual-Tier: iPad 2 / iOS 9 Safari baseline + Liquid Glass enhancements[cite: 1].</p>
+        <p>• Dynamic Library Discovery from GitHub (<code>abhijeetr7/photolibrary</code>).</p>
+        <p>• Customizable Spotify Playlist embedding with local persistence.</p>
       </div>
     </div>
   </div>
@@ -852,12 +650,14 @@
       timeFormat: "12",
       photoFit: "cover",
       isShuffle: false,
-      loopMode: "all", // "all", "one", "off"[cite: 2]
+      loopMode: "all",
       autoNightDim: true,
+      spotifyUrl: "01zBXg1g9PyIOAN0DxJPja", // Your playlist as default
       widgetVisibility: {
         clock: true,
         weather: true,
-        meta: true
+        meta: true,
+        music: true
       },
       activeSlot: "a",
       timerId: null,
@@ -865,7 +665,28 @@
     };
 
     /* ======================================================================
-       2. ES5 XMLHTTPREQUEST & LOCALSTORAGE CACHE ENGINE
+       2. SPOTIFY PLAYER ENGINE
+       ====================================================================== */
+    function extractSpotifyPlaylistId(input) {
+      if (!input) return "01zBXg1g9PyIOAN0DxJPja";
+      var match = input.match(/playlist\/([a-zA-Z0-9]+)/);
+      return match ? match[1] : input.trim();
+    }
+
+    function updateSpotifyIframe(playlistIdOrUrl) {
+      var id = extractSpotifyPlaylistId(playlistIdOrUrl);
+      var container = document.getElementById("widget-music");
+      if (!container) return;
+      
+      container.innerHTML = 
+        '<iframe style="border-radius:12px;" ' +
+        'src="https://open.spotify.com/embed/playlist/' + id + '?utm_source=generator&theme=0" ' +
+        'width="100%" height="80" frameBorder="0" allowfullscreen="" ' +
+        'allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';
+    }
+
+    /* ======================================================================
+       3. ES5 XMLHTTPREQUEST & LOCALSTORAGE CACHE ENGINE
        ====================================================================== */
     function fetchJson(url, callback) {
       var xhr = new XMLHttpRequest();
@@ -905,7 +726,7 @@
     }
 
     /* ======================================================================
-       3. GITHUB REPOSITORY DISCOVERY
+       4. GITHUB REPOSITORY DISCOVERY
        ====================================================================== */
     function discoverLibraries(onComplete) {
       var cached = loadCache();
@@ -963,7 +784,7 @@
     }
 
     /* ======================================================================
-       4. PLAYLIST & TWO-SLOT MEMORY IMAGE POOL (WITH SHUFFLE/LOOP)
+       5. PLAYLIST & TWO-SLOT MEMORY IMAGE POOL
        ====================================================================== */
     function shuffleArray(arr) {
       var shuffled = arr.slice();
@@ -1069,7 +890,7 @@
         var photoTitleEl = document.getElementById("photo-title");
         if (photoTitleEl) photoTitleEl.textContent = currentItem.name;
 
-        // GC deallocation for iOS 9 Safari[cite: 2]
+        // GC deallocation for iOS 9 Safari
         setTimeout(function () {
           outgoingSlotEl.className = "photo-slot is-next";
           outgoingSlotEl.style.transform = "";
@@ -1141,7 +962,7 @@
     }
 
     /* ======================================================================
-       5. AMBIENT DAY/NIGHT & CLOCK ENGINE
+       6. AMBIENT DAY/NIGHT & CLOCK ENGINE
        ====================================================================== */
     function updateClockAndNightMode() {
       var now = new Date();
@@ -1169,7 +990,7 @@
       if (timeEl) timeEl.textContent = timeStr;
       if (dateEl) dateEl.textContent = dateStr;
 
-      // Day/Night Ambient Dimming (9 PM to 6 AM)[cite: 2]
+      // Day/Night Ambient Dimming (9 PM to 6 AM)
       var nightOverlay = document.getElementById("night-overlay");
       if (nightOverlay) {
         var isNightHours = hours >= 21 || hours < 6;
@@ -1181,10 +1002,12 @@
       var wClock = document.getElementById("widget-clock");
       var wWeather = document.getElementById("widget-weather");
       var wMeta = document.getElementById("widget-meta");
+      var wMusic = document.getElementById("widget-music");
 
       if (wClock) wClock.classList.toggle("widget-hidden", !State.widgetVisibility.clock);
       if (wWeather) wWeather.classList.toggle("widget-hidden", !State.widgetVisibility.weather);
       if (wMeta) wMeta.classList.toggle("widget-hidden", !State.widgetVisibility.meta);
+      if (wMusic) wMusic.classList.toggle("widget-hidden", !State.widgetVisibility.music);
     }
 
     function applyPhotoFitMode() {
@@ -1234,7 +1057,7 @@
     }
 
     /* ======================================================================
-       6. SETTINGS PERSISTENCE & SYSTEM RESET
+       7. SETTINGS PERSISTENCE & SYSTEM RESET
        ====================================================================== */
     function saveSettings() {
       try {
@@ -1246,6 +1069,7 @@
           isShuffle: State.isShuffle,
           loopMode: State.loopMode,
           autoNightDim: State.autoNightDim,
+          spotifyUrl: State.spotifyUrl,
           widgetVisibility: State.widgetVisibility,
           theme: document.documentElement.getAttribute("data-theme") || "dark"
         };
@@ -1266,6 +1090,7 @@
         if (typeof config.isShuffle === "boolean") State.isShuffle = config.isShuffle;
         if (config.loopMode) State.loopMode = config.loopMode;
         if (typeof config.autoNightDim === "boolean") State.autoNightDim = config.autoNightDim;
+        if (config.spotifyUrl) State.spotifyUrl = config.spotifyUrl;
         if (config.widgetVisibility) State.widgetVisibility = config.widgetVisibility;
         if (config.theme) {
           document.documentElement.setAttribute("data-theme", config.theme);
@@ -1273,12 +1098,14 @@
           if (themeSelect) themeSelect.value = config.theme;
         }
 
-        // Sync Form Controls
         var durSelect = document.getElementById("setting-duration");
         if (durSelect && config.slideInterval) durSelect.value = String(config.slideInterval);
 
         var transSelect = document.getElementById("setting-transition");
         if (transSelect && config.transitionType) transSelect.value = config.transitionType;
+
+        var spotifyInput = document.getElementById("setting-spotify-url");
+        if (spotifyInput && State.spotifyUrl) spotifyInput.value = State.spotifyUrl;
 
         var nightToggle = document.getElementById("toggle-night-mode");
         if (nightToggle) nightToggle.checked = State.autoNightDim;
@@ -1291,6 +1118,11 @@
 
         var wMetaToggle = document.getElementById("toggle-w-meta");
         if (wMetaToggle) wMetaToggle.checked = State.widgetVisibility.meta;
+
+        var wMusicToggle = document.getElementById("toggle-w-music");
+        if (wMusicToggle && typeof State.widgetVisibility.music === "boolean") {
+          wMusicToggle.checked = State.widgetVisibility.music;
+        }
 
         var timeToggle = document.getElementById("toggle-time-format");
         if (timeToggle && config.timeFormat) {
@@ -1323,7 +1155,7 @@
     }
 
     /* ======================================================================
-       7. WEATHER SERVICE (Open-Meteo)
+       8. WEATHER SERVICE (Open-Meteo)
        ====================================================================== */
     var WeatherService = (function () {
       var WEATHER_CACHE_KEY = "photoframe_weather_cache";
@@ -1439,7 +1271,7 @@
     })();
 
     /* ======================================================================
-       8. FULLSCREEN & WAKE LOCK ENGINE
+       9. FULLSCREEN & WAKE LOCK ENGINE
        ====================================================================== */
     function requestWakeLock() {
       if ("wakeLock" in navigator && document.visibilityState === "visible") {
@@ -1464,7 +1296,7 @@
     }
 
     /* ======================================================================
-       9. TOUCH & KEYBOARD NAVIGATION
+       10. TOUCH & KEYBOARD NAVIGATION
        ====================================================================== */
     function initIosGestures(targetElement, handlers) {
       var startX = 0, startY = 0;
@@ -1484,7 +1316,7 @@
         }
       }
 
-      targetElement.addEventListener('touchstart', function (e) {
+      targetElement.addEventListener("touchstart", function (e) {
         var touch = e.touches[0];
         startX = touch.clientX;
         startY = touch.clientY;
@@ -1501,7 +1333,7 @@
         }, LONG_PRESS_DURATION);
       }, false);
 
-      targetElement.addEventListener('touchmove', function (e) {
+      targetElement.addEventListener("touchmove", function (e) {
         var touch = e.touches[0];
         endX = touch.clientX;
         endY = touch.clientY;
@@ -1515,7 +1347,7 @@
         }
       }, false);
 
-      targetElement.addEventListener('touchend', function (e) {
+      targetElement.addEventListener("touchend", function (e) {
         cancelLongPress();
 
         var endTime = new Date().getTime();
@@ -1559,7 +1391,7 @@
         }
       }, false);
 
-      targetElement.addEventListener('touchcancel', function () {
+      targetElement.addEventListener("touchcancel", function () {
         cancelLongPress();
       }, false);
     }
@@ -1592,7 +1424,7 @@
     }
 
     /* ======================================================================
-       10. BIND EVENTS & INITIALIZE
+       11. BIND EVENTS & INITIALIZE
        ====================================================================== */
     function bindEvents() {
       document.getElementById("btn-next").addEventListener("click", function (e) {
@@ -1681,10 +1513,22 @@
         saveSettings();
       });
 
+      document.getElementById("setting-spotify-url").addEventListener("change", function (e) {
+        State.spotifyUrl = e.target.value;
+        saveSettings();
+        updateSpotifyIframe(State.spotifyUrl);
+      });
+
       document.getElementById("toggle-night-mode").addEventListener("change", function (e) {
         State.autoNightDim = e.target.checked;
         saveSettings();
         updateClockAndNightMode();
+      });
+
+      document.getElementById("toggle-w-music").addEventListener("change", function (e) {
+        State.widgetVisibility.music = e.target.checked;
+        saveSettings();
+        syncWidgetVisibility();
       });
 
       document.getElementById("toggle-w-clock").addEventListener("change", function (e) {
@@ -1748,6 +1592,7 @@
 
     function init() {
       loadSettings();
+      updateSpotifyIframe(State.spotifyUrl);
       setInterval(updateClockAndNightMode, 1000);
       updateClockAndNightMode();
       syncWidgetVisibility();
